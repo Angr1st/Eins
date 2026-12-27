@@ -29,6 +29,7 @@ const SWEEP_EVERY: Duration = Duration::from_secs(30);
 
 #[derive(Clone)]
 struct App {
+    bot_url: String,
     bots: reqwest::Client,
     players: Arc<RwLock<HashMap<Uuid, Player>>>,
     setups: Arc<RwLock<HashMap<Uuid, GameSetup>>>,
@@ -39,8 +40,9 @@ struct App {
 }
 
 impl App {
-    fn new() -> Self {
+    fn new(bot_port: u16) -> Self {
         Self {
+            bot_url: format!("http://127.0.0.1:{bot_port}/bots"),
             bots: reqwest::Client::builder()
                 .no_proxy()
                 .redirect(reqwest::redirect::Policy::none())
@@ -246,7 +248,7 @@ impl From<&GameSetup> for GameSetupResponse {
     }
 }
 
-/// Usage: `eins_server [address]`, by default `127.0.0.1:8080`. Use `0.0.0.0:8080` to accept
+/// Usage: `eins_server [address] [bot port]`, default `127.0.0.1:8080 8083`. Use `0.0.0.0:8080` to accept
 /// connections from other machines.
 #[tokio::main]
 async fn main() {
@@ -256,7 +258,10 @@ async fn main() {
     let subscriber = FmtSubscriber::new();
 
     tracing::subscriber::set_global_default(subscriber).unwrap();
-    let state = App::new();
+    let bot_port = std::env::args()
+        .nth(2)
+        .map_or(8083, |p| p.parse().expect("invalid bot port"));
+    let state = App::new(bot_port);
     let sweeper = state.clone();
     tokio::spawn(async move {
         let mut sweep = tokio::time::interval(SWEEP_EVERY);
@@ -493,7 +498,6 @@ async fn join_setup(
     ))
 }
 
-const BOTS: &str = "http://127.0.0.1:8083/bots";
 const BOT_UNAVAILABLE: (StatusCode, &str) = (
     StatusCode::SERVICE_UNAVAILABLE,
     "Bots are unavailable. Try again later.",
@@ -505,7 +509,7 @@ async fn bot_strategies(
 ) -> Result<Json<Vec<String>>, (StatusCode, &'static str)> {
     let response = state
         .bots
-        .get(BOTS)
+        .get(&state.bot_url)
         .timeout(Duration::from_secs(2))
         .send()
         .await
@@ -539,7 +543,7 @@ async fn add_bot(
     );
     let response = state
         .bots
-        .post(BOTS)
+        .post(&state.bot_url)
         .json(&serde_json::json!({
             "game_id": game_id, "game_code": code, "nick": nick, "strategy": strategy
         }))
@@ -876,7 +880,7 @@ mod tests {
 
     impl Client {
         fn new() -> Self {
-            let state = App::new();
+            let state = App::new(8083);
             Self {
                 app: app(state.clone()),
                 state,

@@ -4,6 +4,7 @@
 let
   eins = pkgs.callPackage ./package.nix { };
   bot = pkgs.callPackage ./package.nix { binary = "eins_bot"; };
+  botPort = "8085"; # Mellow and Prescience use 8083 and 8084.
   web = pkgs.callPackage ./web.nix { };
   nginxConfig = pkgs.writeText "eins-nginx.conf" ''
     daemon off;
@@ -49,7 +50,7 @@ in
     description = "Eins game server";
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
-      ExecStart = "${eins}/bin/eins_server 127.0.0.1:8080";
+      ExecStart = "${eins}/bin/eins_server 127.0.0.1:8080 ${botPort}";
       DynamicUser = true;
       Restart = "on-failure";
       RestartSec = 5;
@@ -67,7 +68,7 @@ in
     wants = [ "eins.service" ];
     after = [ "eins.service" ];
     serviceConfig = {
-      ExecStart = "${bot}/bin/eins_bot http://127.0.0.1:8080 ${./bundle/strategies.json}";
+      ExecStart = "${bot}/bin/eins_bot http://127.0.0.1:8080 ${./bundle/strategies.json} ${botPort}";
       DynamicUser = true;
       Restart = "on-failure";
       RestartSec = 5;

@@ -10,7 +10,7 @@ NixOS channel supplies Nginx and cloudflared.
 | --- | --- | --- |
 | `eins` | `127.0.0.1:8080` | Rust game API and SSE |
 | `eins-web` | `127.0.0.1:8082` | Static website and `/api/*` proxy |
-| `eins-bot` | `127.0.0.1:8083` | Bot players and strategy list (local only) |
+| `eins-bot` | `127.0.0.1:8085` | Bot players and strategy list (local only) |
 | `eins-tunnel` | `127.0.0.1:20243` | Tunnel metrics, not the website |
 
 These avoid the existing Grocer ports 4000/20241 and Square ports 8090/20242.

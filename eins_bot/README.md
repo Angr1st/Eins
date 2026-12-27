@@ -11,7 +11,8 @@ cargo run -p eins_bot -- http://127.0.0.1:8080 eins_bot/strategies.json 8083
 ## Add a player before the host starts
 
 In the web waiting room, choose a strategy and click **Add bot** as the host.
-The game server uses the local bot service on port 8083. `GET /bots` lists
+The game server defaults to port 8083 for bots. For a different port, pass
+the same port to `eins_server` after its listen address. `GET /bots` lists
 the available strategy names. To add a bot directly instead, run
 `curl http://127.0.0.1:8080/game/setup` and copy the desired table's `id`.
 Replace the example UUID below. Include `"game_code":"..."` only for a protected table.
