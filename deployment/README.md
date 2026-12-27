@@ -10,14 +10,15 @@ NixOS channel supplies Nginx and cloudflared.
 | --- | --- | --- |
 | `eins` | `127.0.0.1:8080` | Rust game API and SSE |
 | `eins-web` | `127.0.0.1:8082` | Static website and `/api/*` proxy |
+| `eins-bot` | `127.0.0.1:8083` | Bot players and strategy list (local only) |
 | `eins-tunnel` | `127.0.0.1:20243` | Tunnel metrics, not the website |
 
 These avoid the existing Grocer ports 4000/20241 and Square ports 8090/20242.
 Confirm availability before activation. The module does not modify their
-services, directories, credentials, routes, or firewall settings. All three
+services, directories, credentials, routes, or firewall settings. All four
 Eins services run as non-root dynamic users.
 
-`package.nix` packages only the server binary and `web.nix` packages only the
+`package.nix` packages the server and bot binaries separately and `web.nix` packages only the
 compiled website, so a website-only update changes just the `eins-web` Nginx
 root and leaves the game server running. Nginx serves `.webmanifest` as
 `application/manifest+json`; `index.html` links it with
@@ -40,9 +41,9 @@ Eins Access application's JWT before forwarding requests to the origin.
 - Access application: `Eins`, ID `78fb8f7b-06ef-42e0-b58c-7ed882c8ea51`.
 - Host configuration backup: `/etc/nixos/configuration-before-eins.nix`.
 
-Production uses this repository's packaging: the live `nixos.nix` and
-`package.nix` are byte-identical to the ones in `deployment/`, and the live
-`web.nix` differs only in its `version`, which is set to the release revision.
+Generation 22 predates the bot service. The next full release needs both native
+binaries and `strategies.json`. The bot reads the file from the Nix store so
+it needs no access to the private tunnel credential directory.
 
 On 27 December 2026 (generation 22) both the server and the website were
 updated to release `96002a67c346-archive-10f65551e556`, which fixes the
@@ -91,7 +92,7 @@ Use an x86_64 Linux build machine (such as an orb), the Rust version in
 mise exec -- bash deployment/build.sh
 ```
 
-This creates ignored `deployment/bundle/` containing the native executable and
+This creates ignored `deployment/bundle/` containing both native executables, the strategies and
 the compiled website. It does not contact the VPS. Trunk may download
 wasm-bindgen and wasm-opt; this is why the build runs outside Nix's sandbox.
 Builds should use the reviewed source revision; keep its revision and bundle

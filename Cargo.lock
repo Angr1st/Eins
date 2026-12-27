@@ -565,6 +565,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
+name = "eins_bot"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "eins_lib",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "eins_client"
 version = "0.1.0"
 dependencies = [
@@ -597,6 +610,7 @@ dependencies = [
  "eins_lib",
  "http-body-util",
  "jiff",
+ "reqwest",
  "serde",
  "serde_json",
  "subtle",

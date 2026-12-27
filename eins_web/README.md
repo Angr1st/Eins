@@ -21,7 +21,11 @@ From the repository root, start the existing server:
 cargo run -p eins_server --locked
 ```
 
-In a second terminal, from `eins_web`, start the web client:
+For bot opponents, also run `cargo run -p eins_bot --locked` from the root.
+As host, choose **Bot strategy** and click **Add bot** before starting the game.
+The selector reads [the strategy file](../eins_bot/strategies.json) via the server.
+
+In another terminal, from `eins_web`, start the web client:
 
 ```sh
 trunk serve --locked

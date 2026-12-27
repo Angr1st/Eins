@@ -36,7 +36,7 @@ impl From<reqwest::Error> for Error {
 
 pub enum Screen {
     Lobby(Vec<GameSetupResponse>),
-    Waiting(GameSetupStateResponse),
+    Waiting(GameSetupStateResponse, Vec<String>),
     Game(GameView),
 }
 
@@ -56,6 +56,7 @@ pub enum Notice {
 pub enum Action {
     Create(Option<String>),
     Join(JoinRequest),
+    AddBot(String),
     Start,
     LeaveSetup,
     Play(PlayRequest),
@@ -140,7 +141,13 @@ impl Api {
             let setups: GameSetupsResponse = self.get("/game/setup").await?;
             Screen::Lobby(setups.setups)
         } else {
-            Screen::Waiting(self.get("/game/setup/me").await?)
+            let setup = self.get("/game/setup/me").await?;
+            let strategies = if me.has_created_game_setup() {
+                self.get("/game/setup/bots").await.unwrap_or_default()
+            } else {
+                Vec::new()
+            };
+            Screen::Waiting(setup, strategies)
         };
         Ok(Snapshot { me, screen })
     }
@@ -163,6 +170,9 @@ impl Api {
                         expired: false,
                     });
                 }
+            }
+            Action::AddBot(strategy) => {
+                self.post("/game/setup/bots", &strategy).await?;
             }
             Action::Play(request) => {
                 self.post("/game/play", &request).await?;

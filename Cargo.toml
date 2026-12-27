@@ -5,6 +5,7 @@ members = [
     "eins_lib",
     "eins_server",
     "eins_client",
+    "eins_bot",
     "eins_web"
 ]
 

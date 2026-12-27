@@ -16,6 +16,12 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
+      command: 'cargo run -p eins_bot --locked -- http://127.0.0.1:8080 ../eins_bot/strategies.json',
+      url: 'http://127.0.0.1:8083/bots',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
       command: 'trunk serve --release --locked',
       url: 'http://127.0.0.1:8082',
       reuseExistingServer: !process.env.CI,

@@ -29,6 +29,7 @@ const SWEEP_EVERY: Duration = Duration::from_secs(30);
 
 #[derive(Clone)]
 struct App {
+    bots: reqwest::Client,
     players: Arc<RwLock<HashMap<Uuid, Player>>>,
     setups: Arc<RwLock<HashMap<Uuid, GameSetup>>>,
     games: Arc<RwLock<HashMap<Uuid, Game>>>,
@@ -40,6 +41,12 @@ struct App {
 impl App {
     fn new() -> Self {
         Self {
+            bots: reqwest::Client::builder()
+                .no_proxy()
+                .redirect(reqwest::redirect::Policy::none())
+                .timeout(Duration::from_secs(8))
+                .build()
+                .expect("bot client"),
             players: Arc::new(RwLock::new(HashMap::new())),
             setups: Arc::new(RwLock::new(HashMap::new())),
             games: Arc::new(RwLock::new(HashMap::new())),
@@ -280,6 +287,7 @@ fn app(state: App) -> Router {
         .route("/game/setup/me", get(get_game_setup))
         .route("/game/setup/update", post(update_code))
         .route("/game/setup/join", post(join_setup))
+        .route("/game/setup/bots", get(bot_strategies).post(add_bot))
         .route("/game/setup/leave", post(leave_setup))
         .route("/game/setup/start", post(start_game))
         .route("/game", get(get_games))
@@ -483,6 +491,73 @@ async fn join_setup(
             state: join_result.into(),
         }),
     ))
+}
+
+const BOTS: &str = "http://127.0.0.1:8083/bots";
+const BOT_UNAVAILABLE: (StatusCode, &str) = (
+    StatusCode::SERVICE_UNAVAILABLE,
+    "Bots are unavailable. Try again later.",
+);
+
+async fn bot_strategies(
+    State(state): State<App>,
+    AuthPlayer(_): AuthPlayer,
+) -> Result<Json<Vec<String>>, (StatusCode, &'static str)> {
+    let response = state
+        .bots
+        .get(BOTS)
+        .timeout(Duration::from_secs(2))
+        .send()
+        .await
+        .and_then(reqwest::Response::error_for_status)
+        .map_err(|_| BOT_UNAVAILABLE)?;
+    response.json().await.map(Json).map_err(|_| BOT_UNAVAILABLE)
+}
+
+async fn add_bot(
+    State(state): State<App>,
+    AuthPlayer(player): AuthPlayer,
+    Json(strategy): Json<String>,
+) -> Result<StatusCode, (StatusCode, &'static str)> {
+    let forbidden = (StatusCode::FORBIDDEN, "Only the table host can add bots.");
+    let game_id = player.get_game_id().ok_or(forbidden)?;
+    // Release the lock before the bot calls back into join_setup.
+    let code = {
+        let setups = state.setups.read().await;
+        let setup = setups
+            .get(&game_id)
+            .filter(|s| s.creator == player.get_id())
+            .ok_or(forbidden)?;
+        if setup.state == GameSetupState::Full {
+            return Err((StatusCode::CONFLICT, "The table is full."));
+        }
+        setup.code.clone()
+    };
+    let nick = format!(
+        "Bot {} · {strategy}",
+        &Uuid::new_v4().simple().to_string()[..6]
+    );
+    let response = state
+        .bots
+        .post(BOTS)
+        .json(&serde_json::json!({
+            "game_id": game_id, "game_code": code, "nick": nick, "strategy": strategy
+        }))
+        .send()
+        .await
+        .map_err(|_| BOT_UNAVAILABLE)?;
+    match response.status() {
+        StatusCode::CREATED => Ok(StatusCode::CREATED),
+        StatusCode::BAD_REQUEST => Err((
+            StatusCode::BAD_REQUEST,
+            "That strategy is no longer available.",
+        )),
+        StatusCode::NOT_FOUND | StatusCode::CONFLICT => Err((
+            StatusCode::CONFLICT,
+            "The bot couldn’t join. Check the table and try again.",
+        )),
+        _ => Err(BOT_UNAVAILABLE),
+    }
 }
 
 async fn leave_setup(

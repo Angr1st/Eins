@@ -1,0 +1,15 @@
+{
+  "conservative": {
+    "priority": ["number", "reverse", "skip", "draw_two", "choose_color", "draw_four"],
+    "wild_color": "most_held"
+  },
+  "aggressive": {
+    "priority": ["draw_four", "draw_two", "skip", "reverse", "number", "choose_color"],
+    "wild_color": "most_held"
+  },
+  "adaptive": {
+    "priority": ["number", "reverse", "skip", "draw_two", "choose_color", "draw_four"],
+    "when_opponent_has_one": ["draw_four", "draw_two", "skip", "reverse"],
+    "wild_color": "most_held"
+  }
+}

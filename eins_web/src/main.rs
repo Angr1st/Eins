@@ -52,6 +52,7 @@ struct App {
     prompt: Option<Prompt>,
     nick: NodeRef,
     code: NodeRef,
+    strategy: NodeRef,
     prompt_focus: NodeRef,
     focus_prompt: bool,
     eins: bool,
@@ -158,6 +159,7 @@ impl Component for App {
             prompt: None,
             nick: NodeRef::default(),
             code: NodeRef::default(),
+            strategy: NodeRef::default(),
             prompt_focus: NodeRef::default(),
             focus_prompt: false,
             eins: false,
@@ -283,7 +285,7 @@ impl Component for App {
                 Notice::Changed(event) => {
                     let relevant = match (event, &self.screen) {
                         (ServerEvent::Resync, _) | (_, None) => true,
-                        (ServerEvent::Lobby, Some(Screen::Lobby(_) | Screen::Waiting(_))) => true,
+                        (ServerEvent::Lobby, Some(Screen::Lobby(_) | Screen::Waiting(..))) => true,
                         (ServerEvent::Game { game_id }, Some(Screen::Game(view))) => {
                             game_id == view.game_id
                         }

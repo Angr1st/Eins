@@ -1,15 +1,14 @@
 # Like Square on the same VPS, package a native release built outside the Nix
 # sandbox: Trunk downloads wasm-bindgen and wasm-opt during its build.
 # autoPatchelfHook switches the Linux executable to Nix's loader and libraries.
-# Only the server binary is the source, so website-only changes keep this store
-# path and do not restart the in-memory game server; web.nix packages the site.
-{ lib, stdenv, autoPatchelfHook }:
+# Package each binary separately so bot and web updates don't restart the server.
+{ lib, stdenv, autoPatchelfHook, binary ? "eins_server" }:
 stdenv.mkDerivation {
-  pname = "eins";
+  pname = if binary == "eins_server" then "eins" else "eins-bot";
   version = "0.1.0";
   src = lib.fileset.toSource {
     root = ./bundle;
-    fileset = ./bundle/eins_server;
+    fileset = ./bundle + "/${binary}";
   };
   nativeBuildInputs = [ autoPatchelfHook ];
   buildInputs = [ stdenv.cc.cc.lib ];
@@ -18,7 +17,7 @@ stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
     mkdir -p $out/bin
-    cp eins_server $out/bin/
+    cp ${binary} $out/bin/
     runHook postInstall
   '';
 }

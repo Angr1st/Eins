@@ -5,6 +5,11 @@ services:
     port: 8080
     health: /health
 
+  eins-bot:
+    command: mise exec -- cargo run -p eins_bot --locked
+    port: 8083
+    health: /bots
+
   eins-web:
     command: mise exec -- trunk serve --release --locked --address 0.0.0.0 --port "$PORT"
     cwd: eins_web

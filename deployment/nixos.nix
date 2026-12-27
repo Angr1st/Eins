@@ -3,6 +3,7 @@
 { pkgs, ... }:
 let
   eins = pkgs.callPackage ./package.nix { };
+  bot = pkgs.callPackage ./package.nix { binary = "eins_bot"; };
   web = pkgs.callPackage ./web.nix { };
   nginxConfig = pkgs.writeText "eins-nginx.conf" ''
     daemon off;
@@ -57,6 +58,23 @@ in
       ProtectSystem = "strict";
       ProtectHome = true;
       UMask = "0077";
+    };
+  };
+
+  systemd.services.eins-bot = {
+    description = "Eins bot players";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "eins.service" ];
+    after = [ "eins.service" ];
+    serviceConfig = {
+      ExecStart = "${bot}/bin/eins_bot http://127.0.0.1:8080 ${./bundle/strategies.json}";
+      DynamicUser = true;
+      Restart = "on-failure";
+      RestartSec = 5;
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
     };
   };
 

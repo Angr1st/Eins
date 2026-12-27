@@ -28,6 +28,21 @@ test('home-screen installation exposes the card icons and standalone metadata', 
   }
 });
 
+test('a host can seat a bot with a chosen strategy at a private table', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('What should we call you?').fill(`Host-${crypto.randomUUID().slice(0, 8)}`);
+  await page.getByRole('button', { name: 'Find a table' }).click();
+  await page.getByRole('button', { name: 'Create private table' }).click();
+  await page.getByLabel('Game code', { exact: true }).fill('friends');
+  await page.getByRole('button', { name: 'Create table', exact: true }).click();
+  await page.getByLabel('Bot strategy').selectOption('conservative');
+  await page.getByRole('button', { name: 'Add bot' }).click();
+  await expect(page.locator('.seats')).toContainText('conservative');
+  await expect(page.getByRole('button', { name: 'Start game' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Close table' }).click();
+  await expect(page.getByRole('heading', { name: 'The lobby' })).toBeVisible();
+});
+
 test('two browsers share a private table, moves, and the result', async ({ browser, baseURL }) => {
   const hostContext = await browser.newContext();
   const guestContext = await browser.newContext();
@@ -59,6 +74,11 @@ test('two browsers share a private table, moves, and the result', async ({ brows
     // These updates must arrive over SSE, without reloading either page.
     await expect(host.getByRole('button', { name: 'Start game' })).toBeEnabled();
     await expect(guest.getByRole('button', { name: 'Start game' })).toHaveCount(0);
+    await expect(guest.getByLabel('Bot strategy')).toHaveCount(0);
+    expect(await guest.evaluate(async () => (await fetch('/api/game/setup/bots', {
+      method: 'POST', headers: { code: sessionStorage.getItem('eins.player-code'), 'Content-Type': 'application/json' },
+      body: JSON.stringify('adaptive'),
+    })).status)).toBe(403);
     await host.getByRole('button', { name: 'Start game' }).click();
     for (const page of pages) await expect(page.getByRole('button', { name: /^Play / })).toHaveCount(7);
     await guest.reload();

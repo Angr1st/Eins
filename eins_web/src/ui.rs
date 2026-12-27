@@ -107,13 +107,30 @@ impl App {
                                     {self.render_prompt(ctx)}
                                 </section>
                             },
-                            Screen::Waiting(setup) => {
+                            Screen::Waiting(setup, strategies) => {
                                 let host = self.me.as_ref().is_some_and(|me| me.has_created_game_setup());
+                                let strategy = self.strategy.clone();
                                 html! { <section class="waiting panel"><p class="eyebrow">{"A LITTLE COMPANY GOES A LONG WAY"}</p><h1>{"At the table"}</h1>
                                     <p class="muted">{if host { "Your table is in the lobby. Invite your friends to take a seat." } else { "You’re in. The host will start the game when everyone is here." }}</p>
                                     <ul class="seats">{for setup.players.iter().enumerate().map(|(i, player)| html! {
                                         <li key={player.id.to_string()}><span class="avatar">{i + 1}</span><strong>{&player.nick}</strong><span class="muted">{if player.id == setup.host_id { "Host" } else { "Ready" }}</span></li>
                                     })}</ul>
+                                    if host && setup.players.len() < eins_lib::game::MAX_NUMBER_OF_PLAYERS {
+                                        <div class="bot-row">
+                                            if strategies.is_empty() {
+                                                <span class="muted">{"Bots unavailable"}</span>
+                                                <button disabled={self.busy} onclick={link.callback(|_| Msg::Refresh)}>{"Retry"}</button>
+                                            } else {
+                                                <label for="strategy">{"Bot strategy"}</label>
+                                                <select id="strategy" ref={self.strategy.clone()} disabled={self.busy}>
+                                                    {for strategies.iter().map(|name| html! { <option key={name.clone()} value={name.clone()}>{name}</option> })}
+                                                </select>
+                                                <button disabled={self.busy} onclick={link.callback(move |_| {
+                                                    Msg::Act(Action::AddBot(strategy.cast::<web_sys::HtmlSelectElement>().unwrap().value()))
+                                                })}>{"Add bot"}</button>
+                                            }
+                                        </div>
+                                    }
                                     <div class="actions">if host { <button class="primary" disabled={self.busy || !setup.is_ready} onclick={link.callback(|_| Msg::Act(Action::Start))}>{"Start game →"}</button> }
                                         <button disabled={self.busy} onclick={link.callback(|_| Msg::Act(Action::LeaveSetup))}>{if host { "Close table" } else { "Leave table" }}</button>
                                     </div>

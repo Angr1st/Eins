@@ -8,7 +8,7 @@ button, input, a { -webkit-tap-highlight-color: transparent; }
 button { border: 1px solid #c7cdc1; background: transparent; color: #243d35; border-radius: 9px; padding: 12px 19px; font-weight: 700; cursor: pointer; transition: background .15s, transform .15s; }
 button:hover:not(:disabled) { background: #e6e8db; }
 button:disabled { cursor: default; opacity: .45; }
-button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #d98b2c; outline-offset: 4px; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #d98b2c; outline-offset: 4px; }
 input { min-width: 0; width: 100%; padding: 13px 16px; border: 1px solid #c7cdc1; border-radius: 9px; background: #fffef9; color: #243d35; }
 label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
 h1, h2, h3, p { margin-top: 0; }
@@ -62,6 +62,10 @@ small { display: block; color: #788273; font-size: 12px; margin-top: 13px; }
 .code-form { margin-top: 24px; }
 .code-form input { max-width: 360px; }
 .waiting { max-width: 720px; margin: 15px auto; }
+.bot-row { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+.bot-row label { margin: 0; font-weight: 700; }
+.bot-row select { flex: 1; min-width: 0; font: inherit; color: inherit; background: #fffef9; padding: 11px; border: 1px solid #c7cdc1; border-radius: 9px; text-transform: capitalize; }
+.bot-row button { background: #e5eadb; }
 .seats { list-style: none; padding: 0; margin: 30px 0; }
 .seats li { display: flex; align-items: center; gap: 18px; padding: 16px 0; border-bottom: 1px solid #e2e5da; }
 .seats li strong { overflow-wrap: anywhere; min-width: 0; }
@@ -168,6 +172,7 @@ small { display: block; color: #788273; font-size: 12px; margin-top: 13px; }
   .welcome h1 { font-size: 64px; }
   .lobby-grid { grid-template-columns: 1fr; }
   .panel { padding: 22px; }
+  .bot-row label { flex-basis: 100%; }
   .input-row { flex-wrap: wrap; }
   .input-row input { flex-basis: 100%; }
   .table-row { align-items: flex-start; flex-wrap: wrap; }
