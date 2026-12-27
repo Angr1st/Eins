@@ -2,7 +2,7 @@
 # All listeners are loopback-only; this module opens no firewall ports.
 { pkgs, ... }:
 let
-  eins = pkgs.callPackage ./package.nix { };
+  eins = pkgs.callPackage ./package.nix { binary = "eins_server"; };
   bot = pkgs.callPackage ./package.nix { binary = "eins_bot"; };
   botPort = "8085"; # Mellow and Prescience use 8083 and 8084.
   web = pkgs.callPackage ./web.nix { };

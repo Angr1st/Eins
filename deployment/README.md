@@ -116,7 +116,8 @@ Do not replace that file with an Eins-only configuration.
 3. Build the staged package on the VPS before activation:
 
    ```sh copy Copy Package Build
-   nix-build --no-out-link -E 'with import <nixpkgs> {}; callPackage /opt/eins/releases/REVISION/deployment/package.nix {}'
+   nix-build --no-out-link -E 'with import <nixpkgs> {}; callPackage /opt/eins/releases/REVISION/deployment/package.nix { binary = "eins_server"; }'
+   nix-build --no-out-link -E 'with import <nixpkgs> {}; callPackage /opt/eins/releases/REVISION/deployment/package.nix { binary = "eins_bot"; }'
    nix-build --no-out-link -E 'with import <nixpkgs> {}; callPackage /opt/eins/releases/REVISION/deployment/web.nix {}'
    ```
 
