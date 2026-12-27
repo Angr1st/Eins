@@ -30,9 +30,9 @@ Cloudflare Access to **Torben and Alina**. Email OTP is the only login method,
 sessions last 24 hours, and there is no bypass policy. The tunnel validates the
 Eins Access application's JWT before forwarding requests to the origin.
 
-- Release: `93f55e9ea5b4-archive-169789ea0336` (website from master
-  `93f55e9ea5b417b16bf419d3aacf4dfd1637debb`, with the running backend retained).
-- Archive SHA256: `169789ea03360f5bd84cf8445961d6f9423223105ae52a0d22a51c1b5ac581b5`.
+- Release: `96002a67c346-archive-10f65551e556` (server and website from master
+  `96002a67c3461e2062a6b27364a1704af5f8943e`), NixOS generation 22.
+- Archive SHA256: `10f65551e55693ff93ba16556ac65a284b4ba8fe6ab86419788b81a016c36973`.
 - Active release: `/opt/eins/current`, a real directory holding the live
   `deployment/` and the verbatim archive in `archive/`. Release record:
   `/opt/eins/deployed-release`; staged copy under `/opt/eins/releases/`.
@@ -40,33 +40,33 @@ Eins Access application's JWT before forwarding requests to the origin.
 - Access application: `Eins`, ID `78fb8f7b-06ef-42e0-b58c-7ed882c8ea51`.
 - Host configuration backup: `/etc/nixos/configuration-before-eins.nix`.
 
-Production uses this repository's packaging: the live `nixos.nix`, `package.nix`
-and `web.nix` are byte-identical to the ones in `deployment/`. The migration to
-the server-only `package.nix` happened on 13 November 2026 with release
-`9cb80cf1d329-bundle-909a6b5e9957` (NixOS generation 14), which restarted `eins`
-once at 07:28 UTC. The backend package is
-`/nix/store/6mr06x83ck9541kgmzhynhfcj56sqhvq-eins-0.1.0`; its binary
-(SHA256 `ce1d0742…`) is the one built for commit
-`97173295ec121e1fd97b5a82304351cc25e1e57d`. Server and library source are
-unchanged since then.
+Production uses this repository's packaging: the live `nixos.nix` and
+`package.nix` are byte-identical to the ones in `deployment/`, and the live
+`web.nix` differs only in its `version`, which is set to the release revision.
 
-Later on 13 November 2026 (generation 15) the website was updated to release
-`93f55e9ea5b4-archive-169789ea0336` by replacing only `bundle/public/` and
-bumping `web.nix`'s version; the archive's own `eins_server` was not used. The
-web package is `/nix/store/9nhd69jg2wbvjpy0ga94q6b9is97hm1r-eins-web-93f55e9ea5b4`.
-A build comparison against `/run/current-system` showed only the `eins-web`
-Nginx root changing, and the switch restarted only `eins-web`. The `eins` PID,
-Grocer, Square, Mellow, tunnels, SSH, and firewall were unchanged; all ten
-checked units were active with no failed units. All served website files
-matched the release; origin health, MIME types, authentication headers, and
-unbuffered SSE notifications passed. Anonymous public website and API requests
-redirected to Eins's Access login; HTTP redirected to HTTPS.
+On 27 December 2026 (generation 22) both the server and the website were
+updated to release `96002a67c346-archive-10f65551e556`, which fixes the
+serde_json advisories RUSTSEC-2026-0649, -0650 and -0659 (server binary
+SHA256 `43cb10d2…`, built with serde_json 1.0.157) and url RUSTSEC-2026-0592
+(website). Nobody was playing at the switch. Packages:
 
-Rollback: restore `/opt/eins/releases/9cb80cf1d329-bundle-909a6b5e9957` to
-`/opt/eins/current` and rebuild; it uses the same server package, so only
-`eins-web` restarts. Releases from `97173295ec12…` and earlier use the pre-split
-packaging, and returning to one restarts `eins`. The original release is at
-`/opt/eins/current.before-ebcf900`.
+- System: `/nix/store/gb4czqzax54iwy2v3h4v816advznvb7s-nixos-system-nixos-26.05.16219.d2459b10f99a`
+- Server: `/nix/store/1zw60d1lc3r16x3w5wkyy324x5241fyg-eins-0.1.0`
+- Web: `/nix/store/4q6qxnm9gmzjigzxd1psh3q8g1yilwwm-eins-web-96002a67c346`
+
+A build comparison against `/run/current-system` showed only `eins.service`,
+`eins-web.service`, their packages and the Eins Nginx configuration changing,
+and the switch restarted only those two units. The tunnel, Grocer, Square,
+Mellow and Prescience units kept their PIDs; there were no failed units. Origin
+health, all served website files, MIME types, loopback-only listeners, the
+unchanged firewall, and Access redirects for anonymous requests were verified.
+A signed-in browser session and a two-player game were not checked.
+
+Rollback: restore `/opt/eins/releases/93f55e9ea5b4-archive-169789ea0336` to
+`/opt/eins/current` as a real directory and run `nixos-rebuild switch`; this
+restarts both `eins` and `eins-web` and returns the server to serde_json
+1.0.154. Releases from `97173295ec12…` and earlier use the pre-split packaging.
+The original release is at `/opt/eins/current.before-ebcf900`.
 
 Browser tabs opened before a website update still reference the previous asset
 hashes, which then return 404; reload them. No authenticated browser check of
